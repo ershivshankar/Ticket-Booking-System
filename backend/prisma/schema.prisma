@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+}
+
+model Event {
+  id               Int       @id @default(autoincrement())
+  name             String
+  department       String
+  startDate        DateTime
+  endDate          DateTime
+  venue            String
+  ticketPrice      Float
+  totalTickets     Int
+  availableTickets Int
+  description      String    @default("")
+  imageEmoji       String    @default("🎉")
+  category         String    @default("General")
+  createdAt        DateTime  @default(now())
+  bookings         Booking[]
+}
+
+model Booking {
+  id            Int      @id @default(autoincrement())
+  userName      String
+  email         String
+  department    String
+  phone         String
+  ticketsBooked Int
+  totalAmount   Float
+  paymentStatus String   @default("pending")
+  event         Event    @relation(fields: [eventId], references: [id])
+  eventId       Int
+  user          User?    @relation(fields: [userId], references: [id])
+  userId        Int?
+  createdAt     DateTime @default(now())
+}
