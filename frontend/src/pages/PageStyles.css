@@ -126,6 +126,31 @@ select option { background: #1a1a2e; color: #fff; }
 .link-btn { background: none; border: none; color: #bb86fc; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
 .link-btn:hover { text-decoration: underline; }
 
+.booking-summary-mini {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mini-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.mini-row span {
+  color: #8888aa;
+}
+
+.mini-row strong {
+  color: #fff;
+}
+
 /* ─── Alerts ──────────────────────────────────────────────────────────────── */
 .alert {
   padding: 0.8rem 1rem;
@@ -477,6 +502,44 @@ select option { background: #1a1a2e; color: #fff; }
 .pm-icons { display: flex; justify-content: center; gap: 0.75rem; font-size: 1.5rem; margin-bottom: 0.3rem; }
 .payment-methods small { font-size: 0.75rem; color: #666; }
 
+.directions-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.venue-text {
+  font-size: 0.9rem;
+  color: #ccc;
+  margin-bottom: 1rem;
+}
+
+.dist-time {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #bb86fc;
+}
+
+.steps-list {
+  padding-left: 1.2rem;
+  margin: 0;
+  list-style-type: decimal;
+  font-size: 0.85rem;
+  color: #aaa;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.steps-list li b {
+  color: #fff;
+}
+
 /* ─── Payment Page ────────────────────────────────────────────────────────── */
 .payment-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; }
 @media (max-width: 768px) { .payment-grid { grid-template-columns: 1fr; } }
@@ -622,3 +685,310 @@ select option { background: #1a1a2e; color: #fff; }
 .status-paid { color: #00ff88 !important; font-size: 0.9rem; }
 
 .success-note { font-size: 0.82rem; color: #666; margin-top: 1rem; }
+
+/* Success Page QR Code */
+.ticket-qr-section {
+  padding: 2rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.ticket-qr-img {
+  width: 140px;
+  height: 140px;
+  background: white;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 1;
+}
+
+.qr-bg-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.ticket-qr-section p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+/* Map Section */
+.map-section {
+  max-width: 1200px;
+  margin: 0 auto 3rem auto;
+  padding: 0 2rem;
+}
+
+.map-section .section-header {
+  margin-bottom: 1.5rem;
+}
+
+.map-section h3 {
+  font-size: 1.5rem;
+  margin: 0;
+  color: white;
+}
+
+.map-section p {
+  color: var(--text-muted);
+  margin: 5px 0 0 0;
+}
+
+.map-glass-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.map-overlay-hint {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 8px 15px;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: pulse 2s infinite;
+}
+
+/* View Toggle */
+.view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.view-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  padding: 0.8rem 1.5rem;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary-light);
+  box-shadow: 0 0 20px rgba(121, 40, 202, 0.3);
+}
+
+.count-badge {
+  background: var(--accent);
+  color: #000;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* Tickets Section */
+.tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.ticket-item-card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.3s;
+}
+
+.ticket-item-card:hover {
+  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ticket-left {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.ticket-event-emoji {
+  font-size: 2.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+}
+
+.ticket-details h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.2rem;
+}
+
+.ticket-details p {
+  margin: 2px 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.ticket-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.ticket-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.payment-status {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+
+.payment-status.paid { background: rgba(0, 255, 136, 0.1); color: var(--accent); }
+.payment-status.pending { background: rgba(255, 165, 0, 0.1); color: var(--warn); }
+
+.ticket-price-total {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: white;
+}
+
+.ticket-qr-preview img {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background: white;
+  padding: 2px;
+}
+
+/* Directions Card */
+.directions-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.venue-text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.dist-time {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  background: rgba(0, 255, 136, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(0, 255, 136, 0.1);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.steps-list li {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding-left: 20px;
+  position: relative;
+}
+
+.steps-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--primary-light);
+}
+
+.steps-list li b {
+  color: white;
+}
+
+.btn-outline-sm {
+  background: transparent;
+  border: 1px solid var(--primary-light);
+  color: var(--primary-light);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-outline-sm:hover {
+  background: var(--primary-light);
+  color: white;
+}
+
+.link-btn-sm {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

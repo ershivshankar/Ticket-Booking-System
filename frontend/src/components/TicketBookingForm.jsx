@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { createBooking, verifyBookingOTP } from "../services/api";
+import OTPInput from "./OTPInput";
 import "./ComponentStyles.css";
 
 const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
@@ -6,11 +8,15 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
     userName: "",
     email: "",
     department: "",
+    phone: "",
     ticketsBooked: 1,
   });
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingId, setBookingId] = useState(null);
+  const [otp, setOtp] = useState("");
+  const [showOtp, setShowOtp] = useState(false);
 
   const departments = ["Computer Science", "Electrical", "Mechanical", "Civil", "Management", "Other"];
 
@@ -21,12 +27,16 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
   };
 
   const validateForm = () => {
-    if (!formData.userName || !formData.email || !formData.department) {
+    if (!formData.userName || !formData.email || !formData.department || !formData.phone) {
       return "All fields are required.";
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       return "Enter a valid email address.";
+    }
+    const phoneRegex = /^[6-9]\d{9}$/;
+    if (!phoneRegex.test(formData.phone)) {
+      return "Enter a valid 10-digit phone number.";
     }
     if (formData.ticketsBooked < 1) {
       return "Number of tickets must be at least 1.";
@@ -47,14 +57,40 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
 
     setIsSubmitting(true);
     try {
-      await onBookSuccess({
+      const res = await createBooking({
         ...formData,
         ticketsBooked: Number(formData.ticketsBooked),
         eventId,
       });
-      // Reset form on success is handled by unmounting or resetting parent state
+      if (res.success) {
+        setBookingId(res.data.bookingId);
+        setShowOtp(true);
+      } else {
+        setError(res.message);
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Booking failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otp.length !== 6) {
+      setError("Please enter 6-digit OTP.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await verifyBookingOTP({ bookingId, otp });
+      if (res.success) {
+        onBookSuccess(res.data.qrCode);
+      } else {
+        setError(res.message);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Verification failed.");
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -64,9 +100,13 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
       userName: "",
       email: "",
       department: "",
+      phone: "",
       ticketsBooked: 1,
     });
     setError("");
+    setBookingId(null);
+    setOtp("");
+    setShowOtp(false);
   };
 
   if (availableTickets <= 0) {
@@ -74,6 +114,27 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
       <div className="card booking-form sold-out">
         <h2>🎟️ Tickets Sold Out</h2>
         <p>Sorry, there are no more tickets available for this event.</p>
+      </div>
+    );
+  }
+
+  if (showOtp) {
+    return (
+      <div className="card booking-form">
+        <h2>🔐 Verify Booking</h2>
+        <p>Enter the 6-digit OTP sent to your email and phone.</p>
+        {error && <div className="error-message">{error}</div>}
+        <OTPInput value={otp} onChange={setOtp} />
+        <button
+          onClick={handleVerifyOtp}
+          className="btn-primary-full"
+          disabled={isSubmitting || otp.length !== 6}
+        >
+          {isSubmitting ? "Verifying..." : "Verify & Pay"}
+        </button>
+        <button onClick={handleReset} className="btn-secondary">
+          Back
+        </button>
       </div>
     );
   }
@@ -103,6 +164,18 @@ const TicketBookingForm = ({ eventId, availableTickets, onBookSuccess }) => {
             name="email"
             placeholder="john@example.com"
             value={formData.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Phone Number</label>
+          <input
+            type="tel"
+            name="phone"
+            placeholder="9876543210"
+            value={formData.phone}
             onChange={handleChange}
             required
           />

@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import OTPVerificationPage from "./pages/OTPVerificationPage";
+import BookingOTPPage from "./pages/BookingOTPPage";
 import Dashboard from "./pages/Dashboard";
 import BookingPage from "./pages/BookingPage";
 import PaymentPage from "./pages/PaymentPage";
 import SuccessPage from "./pages/SuccessPage";
+import Chatbot from "./components/Chatbot";
 import "./index.css";
 
 // Simple client-side router using state
-// Pages: "login" | "register" | "dashboard" | "booking" | "payment" | "success"
+// Pages: "login" | "register" | "otp" | "dashboard" | "booking" | "booking-otp" | "payment" | "success"
 
 function App() {
   const [page, setPage] = useState("login");
@@ -16,6 +19,9 @@ function App() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [bookingData, setBookingData] = useState(null); // form data before payment
   const [bookingResult, setBookingResult] = useState(null); // result after booking created
+  const [otpUserId, setOtpUserId] = useState(null);
+  const [otpType, setOtpType] = useState(""); // "register" or "login"
+  const [testOtp, setTestOtp] = useState("");
 
   // Load user from localStorage on mount
   useEffect(() => {
@@ -29,8 +35,28 @@ function App() {
   const navigate = (target) => setPage(target);
 
   const handleLogin = (userData) => {
-    setUser(userData);
-    localStorage.setItem("campustix_user", JSON.stringify(userData));
+    if (userData.requiresOTP) {
+      setOtpUserId(userData.userId);
+      setOtpType("login");
+      setTestOtp(userData.testOtp || "");
+      setPage("otp");
+    } else {
+      setUser(userData.user);
+      localStorage.setItem("campustix_user", JSON.stringify(userData.user));
+      setPage("dashboard");
+    }
+  };
+
+  const handleRegister = (data) => {
+    setOtpUserId(data.userId);
+    setOtpType("register");
+    setTestOtp(data.testOtp || "");
+    setPage("otp");
+  };
+
+  const handleOtpVerified = (data) => {
+    setUser(data.user);
+    localStorage.setItem("campustix_user", JSON.stringify(data.user));
     setPage("dashboard");
   };
 
@@ -45,9 +71,14 @@ function App() {
     setPage("booking");
   };
 
-  const handleBookingSubmit = (formData, result) => {
-    setBookingData(formData);
+  const handleBookingSubmit = (form, result) => {
+    setBookingData(form);
     setBookingResult(result);
+    setPage("booking-otp"); // Navigate to OTP verification instead of payment directly
+  };
+
+  const handleBookingOtpVerified = (updatedResult) => {
+    setBookingResult(updatedResult);
     setPage("payment");
   };
 
@@ -65,40 +96,64 @@ function App() {
 
   // Route guard: if not logged in and trying to access protected pages, send to login
   useEffect(() => {
-    if (!user && !["login", "register"].includes(page)) {
+    if (!user && !["login", "register", "otp"].includes(page)) {
       setPage("login");
     }
   }, [page, user]);
 
-  switch (page) {
-    case "login":
-      return <LoginPage onLogin={handleLogin} onGoRegister={() => navigate("register")} />;
-    case "register":
-      return <RegisterPage onRegistered={() => navigate("login")} onGoLogin={() => navigate("login")} />;
-    case "dashboard":
-      return <Dashboard user={user} onLogout={handleLogout} onSelectEvent={handleSelectEvent} />;
-    case "booking":
-      return (
-        <BookingPage
-          user={user}
-          event={selectedEvent}
-          onBack={() => navigate("dashboard")}
-          onProceedToPayment={handleBookingSubmit}
-        />
-      );
-    case "payment":
-      return (
-        <PaymentPage
-          bookingResult={bookingResult}
-          onPaySuccess={handlePaymentSuccess}
-          onBack={() => navigate("booking")}
-        />
-      );
-    case "success":
-      return <SuccessPage bookingResult={bookingResult} onDone={handleReset} />;
-    default:
-      return <LoginPage onLogin={handleLogin} onGoRegister={() => navigate("register")} />;
-  }
+  return (
+    <>
+      {page !== "login" && page !== "register" && page !== "otp" && <Chatbot />}
+      {(() => {
+        switch (page) {
+          case "login":
+            return <LoginPage onLogin={handleLogin} onGoRegister={() => navigate("register")} />;
+          case "register":
+            return <RegisterPage onRegistered={handleRegister} onGoLogin={() => navigate("login")} />;
+          case "otp":
+            return (
+              <OTPVerificationPage
+                userId={otpUserId}
+                testOtp={testOtp}
+                onVerified={handleOtpVerified}
+                onBack={() => navigate("login")}
+              />
+            );
+          case "dashboard":
+            return <Dashboard user={user} onLogout={handleLogout} onSelectEvent={handleSelectEvent} />;
+          case "booking":
+            return (
+              <BookingPage
+                user={user}
+                event={selectedEvent}
+                onBack={() => navigate("dashboard")}
+                onProceedToPayment={handleBookingSubmit}
+              />
+            );
+          case "booking-otp":
+            return (
+              <BookingOTPPage
+                bookingResult={bookingResult}
+                onVerified={handleBookingOtpVerified}
+                onBack={() => navigate("booking")}
+              />
+            );
+          case "payment":
+            return (
+              <PaymentPage
+                bookingResult={bookingResult}
+                onPaySuccess={handlePaymentSuccess}
+                onBack={() => navigate("booking")}
+              />
+            );
+          case "success":
+            return <SuccessPage bookingResult={bookingResult} onDone={handleReset} />;
+          default:
+            return <LoginPage onLogin={handleLogin} onGoRegister={() => navigate("register")} />;
+        }
+      })()}
+    </>
+  );
 }
 
 export default App;

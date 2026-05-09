@@ -37,12 +37,16 @@ const PaymentPage = ({ bookingResult, onPaySuccess, onBack }) => {
     try {
       const res = await completePayment(bookingResult.bookingId);
       if (res.success) {
-        onPaySuccess({ ...bookingResult, paymentStatus: "paid", paymentMethod: method });
+        onPaySuccess({ 
+          ...res.data, 
+          bookingId: res.data.id,
+          paymentMethod: method 
+        });
       } else {
         setError(res.message);
       }
-    } catch (e) {
-      setError(e.response?.data?.message || "Payment failed. Please try again.");
+    } catch (catchErr) {
+      setError(catchErr.response?.data?.message || "Payment failed. Please try again.");
     } finally {
       setLoading(false);
     }

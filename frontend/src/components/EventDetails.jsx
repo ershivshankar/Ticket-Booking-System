@@ -1,4 +1,5 @@
 import React from "react";
+import MapComponent from "./MapComponent";
 import "./ComponentStyles.css";
 
 const EventDetails = ({ event }) => {
@@ -7,15 +8,15 @@ const EventDetails = ({ event }) => {
   return (
     <div className="card event-details">
       <div className="card-header">
-        <h2>ILIZIAM</h2>
-        <span className="badge">Organized by IT Department</span>
+        <h2>{event.name}</h2>
+        <span className="badge">Organized by {event.department}</span>
       </div>
       <div className="card-body">
         <div className="info-row">
           <span className="icon">📅</span>
           <div>
             <strong>Date & Time</strong>
-            <p>{new Date(event.date).toLocaleString()}</p>
+            <p>{new Date(event.startDate).toLocaleString()}</p>
           </div>
         </div>
         <div className="info-row">
@@ -40,12 +41,17 @@ const EventDetails = ({ event }) => {
           </div>
         </div>
         <div className="info-row">
-          <span className="icon">💻</span>
+          <span className="icon">📝</span>
           <div>
-            <strong>Event List</strong>
-            <p>Coding, Web Development, Connections</p>
+            <strong>Description</strong>
+            <p>{event.description}</p>
           </div>
         </div>
+        {event.latitude && event.longitude && (
+          <div className="map-container">
+            <MapComponent event={event} />
+          </div>
+        )}
       </div>
     </div>
   );

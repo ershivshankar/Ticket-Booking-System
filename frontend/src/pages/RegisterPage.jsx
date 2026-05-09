@@ -3,7 +3,7 @@ import { registerUser } from "../services/api";
 import "./PageStyles.css";
 
 const RegisterPage = ({ onRegistered, onGoLogin }) => {
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", phone: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,7 +15,7 @@ const RegisterPage = ({ onRegistered, onGoLogin }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password || !form.confirm) {
+    if (!form.name || !form.email || !form.password || !form.confirm || !form.phone) {
       setError("All fields are required.");
       return;
     }
@@ -29,10 +29,15 @@ const RegisterPage = ({ onRegistered, onGoLogin }) => {
     }
     setLoading(true);
     try {
-      const res = await registerUser({ name: form.name, email: form.email, password: form.password });
+      const res = await registerUser({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        phone: form.phone,
+      });
       if (res.success) {
-        setSuccess("Account created! Redirecting to login...");
-        setTimeout(onRegistered, 1500);
+        setSuccess("OTP sent to your email and phone. Please verify.");
+        setTimeout(() => onRegistered(res.data), 1500);
       } else {
         setError(res.message);
       }
@@ -85,6 +90,18 @@ const RegisterPage = ({ onRegistered, onGoLogin }) => {
               name="email"
               placeholder="you@example.com"
               value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label>Phone Number</label>
+            <input
+              id="reg-phone"
+              type="tel"
+              name="phone"
+              placeholder="9876543210"
+              value={form.phone}
               onChange={handleChange}
               required
             />

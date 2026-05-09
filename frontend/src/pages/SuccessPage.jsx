@@ -40,8 +40,8 @@ const SuccessPage = ({ bookingResult, onDone }) => {
             <div className="ticket-header">
               <span className="ticket-event-emoji">🎟️</span>
               <div>
-                <h3>{bookingResult?.eventName}</h3>
-                <p>📍 {bookingResult?.venue}</p>
+                <h3>{bookingResult?.event?.name || bookingResult?.eventName}</h3>
+                <p>📍 {bookingResult?.event?.venue || bookingResult?.venue}</p>
               </div>
             </div>
 
@@ -54,7 +54,7 @@ const SuccessPage = ({ bookingResult, onDone }) => {
             <div className="ticket-details">
               <div className="td-row">
                 <span>Booking ID</span>
-                <strong>#TIX{String(bookingResult?.bookingId).padStart(5, "0")}</strong>
+                <strong>#TIX{String(bookingResult?.bookingId || bookingResult?.id).padStart(5, "0")}</strong>
               </div>
               <div className="td-row">
                 <span>Name</span>
@@ -66,11 +66,11 @@ const SuccessPage = ({ bookingResult, onDone }) => {
               </div>
               <div className="td-row">
                 <span>Date</span>
-                <strong>{bookingResult?.startDate ? formatDate(bookingResult.startDate) : "—"}</strong>
+                <strong>{formatDate(bookingResult?.event?.startDate || bookingResult?.startDate || new Date())}</strong>
               </div>
               <div className="td-row">
                 <span>Time</span>
-                <strong>{bookingResult?.startDate ? formatTime(bookingResult.startDate) : "—"}</strong>
+                <strong>{formatTime(bookingResult?.event?.startDate || bookingResult?.startDate || new Date())}</strong>
               </div>
               <div className="td-row">
                 <span>Tickets</span>
@@ -85,6 +85,14 @@ const SuccessPage = ({ bookingResult, onDone }) => {
                 <strong className="status-paid">✅ PAID</strong>
               </div>
             </div>
+
+            {bookingResult?.qrCode && (
+              <div className="ticket-qr-section">
+                <div className="qr-bg-glow" />
+                <img src={bookingResult.qrCode} alt="Ticket QR Code" className="ticket-qr-img" />
+                <p>Scan for Entry</p>
+              </div>
+            )}
           </div>
 
           <button id="back-to-events" className="btn-proceed" onClick={onDone}>

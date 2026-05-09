@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { createBooking } from "../services/api";
+import { createBooking, getDirections } from "../services/api";
 import "./PageStyles.css";
 
 const DEPARTMENTS = [
@@ -22,10 +22,28 @@ const BookingPage = ({ user, event, onBack, onProceedToPayment }) => {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [directions, setDirections] = useState(null);
+  const [directionsLoading, setDirectionsLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
     setError("");
+  };
+
+  const handleGetDirections = async () => {
+    setDirectionsLoading(true);
+    try {
+      const res = await getDirections("Your Location", event.venue);
+      if (res.success) {
+        setDirections(res.data.routes[0].legs[0]);
+      } else {
+        setError("Could not load directions.");
+      }
+    } catch (err) {
+      setError("Maps service error.");
+    } finally {
+      setDirectionsLoading(false);
+    }
   };
 
   const totalCost = (parseFloat(form.ticketsBooked) || 0) * event.ticketPrice;
@@ -57,8 +75,8 @@ const BookingPage = ({ user, event, onBack, onProceedToPayment }) => {
       } else {
         setError(res.message);
       }
-    } catch (err) {
-      setError(err.response?.data?.message || "Booking failed. Please try again.");
+    } catch (catchErr) {
+      setError(catchErr.response?.data?.message || "Booking failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -236,6 +254,35 @@ const BookingPage = ({ user, event, onBack, onProceedToPayment }) => {
                 <span>💳</span><span>📱</span><span>🏦</span>
               </div>
               <small>UPI · Card · Net Banking</small>
+            </div>
+
+            {/* Directions Feature */}
+            <div className="directions-card mt-4">
+              <h3 className="section-title">📍 Venue Location</h3>
+              <p className="venue-text">{event.venue}</p>
+              {!directions ? (
+                <button 
+                  type="button" 
+                  className="btn-outline-sm" 
+                  onClick={handleGetDirections}
+                  disabled={directionsLoading}
+                >
+                  {directionsLoading ? "Calculating..." : "Get Directions"}
+                </button>
+              ) : (
+                <div className="directions-info animate-fade-in">
+                  <div className="dist-time">
+                    <span>📏 {directions.distance.text}</span>
+                    <span>⏱️ {directions.duration.text}</span>
+                  </div>
+                  <ul className="steps-list">
+                    {directions.steps.map((step, i) => (
+                      <li key={i} dangerouslySetInnerHTML={{ __html: step.html_instructions }} />
+                    ))}
+                  </ul>
+                  <button className="link-btn-sm" onClick={() => setDirections(null)}>Clear</button>
+                </div>
+              )}
             </div>
           </div>
         </div>

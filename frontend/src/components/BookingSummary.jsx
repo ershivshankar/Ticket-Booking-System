@@ -1,7 +1,8 @@
 import React from "react";
+import { QRCodeSVG } from "qrcode.react";
 import "./ComponentStyles.css";
 
-const BookingSummary = ({ summary, onReset }) => {
+const BookingSummary = ({ summary, qrCode, onReset }) => {
   return (
     <div className="card booking-summary">
       <div className="success-icon">✅</div>
@@ -30,6 +31,13 @@ const BookingSummary = ({ summary, onReset }) => {
           <strong>₹{summary.totalAmount}</strong>
         </div>
       </div>
+
+      {qrCode && (
+        <div className="qr-code-container">
+          <h3>Your Ticket QR Code</h3>
+          <QRCodeSVG value={qrCode} size={200} />
+        </div>
+      )}
 
       <button className="btn btn-primary mt-4" onClick={onReset}>
         Book More Tickets

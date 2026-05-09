@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getEvents } from "../services/api";
+import { getEvents, getUserBookings } from "../services/api";
 import EventModal from "../components/EventModal";
 import "./PageStyles.css";
 
@@ -18,17 +18,25 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
   const [error, setError] = useState("");
   const [activeModal, setActiveModal] = useState(null); // event object
   const [filterCategory, setFilterCategory] = useState("All");
+  const [myBookings, setMyBookings] = useState([]);
+  const [view, setView] = useState("events"); // "events" | "tickets"
+  const [mapVenue, setMapVenue] = useState("");
 
   useEffect(() => {
-    fetchEvents();
+    fetchData();
   }, []);
 
-  const fetchEvents = async () => {
+  const fetchData = async () => {
     try {
       setLoading(true);
       const data = await getEvents();
       if (data.success) setEvents(data.data);
       else setError("Failed to load events.");
+
+      if (user?.id) {
+        const bookRes = await getUserBookings(user.id);
+        if (bookRes.success) setMyBookings(bookRes.data);
+      }
     } catch {
       setError("Could not connect to server. Make sure the backend is running.");
     } finally {
@@ -81,8 +89,8 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
       <div className="hero-banner">
         <div className="hero-content">
           <div className="hero-badge">🏛️ Organized by IT Department</div>
-          <h1 className="hero-title">Upcoming <span className="grad-text">Events</span></h1>
-          <p className="hero-sub">Discover, register, and attend exciting events organized by your IT department</p>
+          <h1 className="hero-title">Welcome, <span className="grad-text">{user?.name?.split(' ')[0]}</span></h1>
+          <p className="hero-sub">Discover, register, and attend exciting events organized by your department</p>
         </div>
         <div className="hero-stats">
           <div className="stat-pill">
@@ -90,25 +98,56 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
             <span className="stat-label">Events</span>
           </div>
           <div className="stat-pill">
-            <span className="stat-num">{events.reduce((a, e) => a + e.availableTickets, 0)}</span>
-            <span className="stat-label">Slots Available</span>
+            <span className="stat-num">{myBookings.length}</span>
+            <span className="stat-label">My Tickets</span>
           </div>
         </div>
       </div>
 
-      {/* Category Filter */}
-      <div className="filter-bar">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            id={`filter-${cat.toLowerCase()}`}
-            className={`filter-chip ${filterCategory === cat ? "active" : ""}`}
-            onClick={() => setFilterCategory(cat)}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* View Toggle */}
+      <div className="view-toggle">
+        <button className={`view-btn ${view === "events" ? "active" : ""}`} onClick={() => setView("events")}>Explore Events</button>
+        <button className={`view-btn ${view === "tickets" ? "active" : ""}`} onClick={() => setView("tickets")}>
+          My Tickets {myBookings.length > 0 && <span className="count-badge">{myBookings.length}</span>}
+        </button>
       </div>
+
+      {/* Campus Map Section */}
+      {view === "events" && (
+        <div className="map-section animate-fade-in">
+          <div className="section-header">
+            <h3>📍 Venue Explorer</h3>
+            <p>Explore event locations across the campus</p>
+          </div>
+          <div className="map-glass-card">
+            <iframe
+              title="Venue Map"
+              width="100%"
+              height="350"
+              frameBorder="0"
+              style={{ border: 0, borderRadius: '15px' }}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(mapVenue || "Pune Institute of Computer Technology")}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+              allowFullScreen
+            ></iframe>
+            {!mapVenue && <div className="map-overlay-hint">Select an event to see its location</div>}
+          </div>
+        </div>
+      )}
+
+      {/* Category Filter */}
+      {view === "events" && (
+        <div className="filter-bar">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              className={`filter-chip ${filterCategory === cat ? "active" : ""}`}
+              onClick={() => setFilterCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Main content */}
       <main className="events-main">
@@ -122,7 +161,44 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
           <div className="error-box">
             <span>⚠️</span>
             <p>{error}</p>
-            <button className="btn-outline" onClick={fetchEvents}>Retry</button>
+            <button className="btn-outline" onClick={fetchData}>Retry</button>
+          </div>
+        ) : view === "tickets" ? (
+          <div className="tickets-section">
+            {myBookings.length === 0 ? (
+              <div className="empty-state">
+                <span>🎫</span>
+                <p>You haven't booked any tickets yet.</p>
+                <button className="btn-primary" onClick={() => setView("events")}>Find Events</button>
+              </div>
+            ) : (
+              <div className="tickets-list">
+                {myBookings.map((book) => (
+                  <div key={book.id} className="ticket-item-card">
+                    <div className="ticket-left">
+                      <div className="ticket-event-emoji">{book.event.imageEmoji}</div>
+                      <div className="ticket-details">
+                        <h3>{book.event.name}</h3>
+                        <p>📍 {book.event.venue}</p>
+                        <p>📅 {formatDate(book.event.startDate)} at {formatTime(book.event.startDate)}</p>
+                      </div>
+                    </div>
+                    <div className="ticket-right">
+                      <div className="ticket-meta">
+                        <span className={`payment-status ${book.paymentStatus}`}>{book.paymentStatus.toUpperCase()}</span>
+                        <span className="ticket-count">{book.ticketsBooked} Ticket(s)</span>
+                      </div>
+                      <div className="ticket-price-total">₹{book.totalAmount.toFixed(2)}</div>
+                      {book.qrCode && (
+                        <div className="ticket-qr-preview">
+                          <img src={book.qrCode} alt="Ticket QR" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ) : filtered.length === 0 ? (
           <div className="empty-state">
@@ -138,9 +214,11 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
               return (
                 <div
                   key={event.id}
-                  id={`event-card-${event.id}`}
                   className="event-card"
-                  onClick={() => setActiveModal(event)}
+                  onClick={() => {
+                    setActiveModal(event);
+                    setMapVenue(event.venue);
+                  }}
                   style={{ "--cat-color": catColor }}
                 >
                   <div className="card-top">
@@ -173,7 +251,6 @@ const Dashboard = ({ user, onLogout, onSelectEvent }) => {
                   <div className="card-footer">
                     <span className="ticket-price">₹{event.ticketPrice}</span>
                     <button
-                      id={`view-event-${event.id}`}
                       className="btn-view"
                       onClick={(e) => { e.stopPropagation(); setActiveModal(event); }}
                     >
